@@ -1,11 +1,15 @@
 import os
+import tempfile
 from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 BACKEND_DIR = Path(__file__).resolve().parent.parent
+IS_VERCEL = bool(os.getenv("VERCEL"))
+TMP_DIR = Path(tempfile.gettempdir())
 ASSETS_DIR = BASE_DIR / "assets"
-DB_PATH = BACKEND_DIR / "database" / "robomart.db"
+UPLOADS_DIR = (TMP_DIR / "robomart_uploads") if IS_VERCEL else (ASSETS_DIR / "uploads")
+DB_PATH = (TMP_DIR / "robomart.db") if IS_VERCEL else (BACKEND_DIR / "database" / "robomart.db")
 BACKEND_ENV_PATH = BACKEND_DIR / ".env"
 ROOT_ENV_PATH = BASE_DIR / ".env"
 

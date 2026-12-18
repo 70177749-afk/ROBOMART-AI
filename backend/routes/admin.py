@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 
-from backend.app.config import ASSETS_DIR
+from backend.app.config import UPLOADS_DIR
 from backend.database.db import get_db
 from backend.models.models import (
     Category,
@@ -243,7 +243,7 @@ def admin_upload_project_image(payload: ProjectImageUpload):
     if len(raw_bytes) > 5 * 1024 * 1024:
         raise HTTPException(status_code=400, detail="Image exceeds 5 MB limit.")
 
-    uploads_dir = ASSETS_DIR / "uploads"
+    uploads_dir = UPLOADS_DIR
     uploads_dir.mkdir(parents=True, exist_ok=True)
     safe_stem = re.sub(r"[^a-zA-Z0-9_-]+", "-", payload.filename.rsplit(".", 1)[0]).strip("-") or "project"
     out_name = f"{safe_stem[:32]}-{uuid.uuid4().hex[:8]}.{ext}"

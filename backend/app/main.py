@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.app.config import ASSETS_DIR, CORS_ORIGINS, CORS_ORIGIN_REGEX
+from backend.app.config import ASSETS_DIR, CORS_ORIGINS, CORS_ORIGIN_REGEX, UPLOADS_DIR
 from backend.database.db import Base, SessionLocal, engine, ensure_schema_updates
 from backend.database.seed import seed_database
 from backend.routes import (
@@ -48,9 +48,13 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-(ASSETS_DIR / "uploads").mkdir(parents=True, exist_ok=True)
-app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+if UPLOADS_DIR != ASSETS_DIR / "uploads":
+    app.mount("/assets/uploads", StaticFiles(directory=str(UPLOADS_DIR)), name="uploads")
+else:
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+if ASSETS_DIR.exists():
+    app.mount("/assets", StaticFiles(directory=str(ASSETS_DIR)), name="assets")
 
 app.include_router(auth.router)
 app.include_router(categories.router)
